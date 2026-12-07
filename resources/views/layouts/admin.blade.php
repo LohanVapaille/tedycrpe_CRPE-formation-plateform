@@ -624,6 +624,35 @@
             color: #b45309;
         }
 
+        /* Jauge de progression (liste des utilisateurs) */
+        .user-progress {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            min-width: 140px;
+        }
+
+        .user-progress-bar {
+            flex: 1;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .user-progress-fill {
+            height: 100%;
+            background: var(--admin-success);
+            border-radius: 999px;
+        }
+
+        .user-progress-value {
+            font-size: 0.8rem;
+            font-weight: 600;
+            min-width: 2.8rem;
+            text-align: right;
+        }
+
         /* Barre de recherche des listes */
         .admin-toolbar {
             display: flex;

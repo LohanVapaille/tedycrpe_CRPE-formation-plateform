@@ -17,7 +17,8 @@
         <div>
             <h1>Utilisateurs</h1>
             <p class="admin-subtitle">{{ $users->where('is_tutor', false)->count() }} élève(s) ·
-                {{ $users->where('is_tutor', true)->count() }} tuteur(s)</p>
+                {{ $users->where('is_tutor', true)->count() }} tuteur(s)
+            </p>
         </div>
         <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
             <i class='bx bx-plus'></i> Nouvel utilisateur
@@ -48,6 +49,7 @@
                     <th>Utilisateur</th>
                     <th>Académie</th>
                     <th>Accès</th>
+                    <th>Progression</th>
                     <th class="col-actions">Actions</th>
                 </tr>
             </thead>
@@ -67,6 +69,20 @@
                                 {{ \App\Models\User::ACCES[$user->access] ?? $user->access }}
                             </span>
                         </td>
+                        <td>
+                            @if($user->is_tutor)
+                                <span class="cell-sub">—</span>
+                            @else
+                                <div class="user-progress"
+                                    title="{{ $user->cours_termines }} cours validé(s) sur {{ $user->total_cours }}">
+                                    <div class="user-progress-bar">
+                                        <div class="user-progress-fill" style="width: {{ $user->progression }}%"></div>
+                                    </div>
+                                    <span class="user-progress-value">{{ $user->progression }}&nbsp;%</span>
+                                </div>
+                                <span class="cell-sub">{{ $user->cours_termines }} / {{ $user->total_cours }} cours</span>
+                            @endif
+                        </td>
                         <td class="col-actions">
                             <div class="table-actions">
                                 @if(!$user->is_tutor && $user->chats->isNotEmpty())
@@ -76,13 +92,15 @@
                                         <i class='bx bx-message-square-dots'></i>
                                     </button>
                                 @endif
-                                <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-secondary btn-icon" title="Modifier">
+                                <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-secondary btn-icon"
+                                    title="Modifier">
                                     <i class='bx bx-edit'></i>
                                 </a>
                                 <form action="{{ route('admin.users.destroy', $user) }}" method="POST"
                                     onsubmit="return confirm('Supprimer {{ addslashes($user->firstname . ' ' . $user->name) }} ? Cette action est définitive.')">
                                     @csrf @method('DELETE')
-                                    <button class="btn btn-danger btn-icon" title="Supprimer"><i class='bx bx-trash'></i></button>
+                                    <button class="btn btn-danger btn-icon" title="Supprimer"><i
+                                            class='bx bx-trash'></i></button>
                                 </form>
                             </div>
                         </td>

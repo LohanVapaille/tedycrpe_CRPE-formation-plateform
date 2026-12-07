@@ -2,8 +2,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Matiere;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -12,6 +14,24 @@ class AdminUserController extends Controller
     public function index()
     {
         $users = User::with('chats:id,id_user')->orderBy('name')->get();
+
+        // Progression de chaque élève : cours validés / cours de sa formation (même calcul que son tableau de bord)
+        $matieres = Matiere::with('cours:id,id_matiere')->get();
+        $coursTermines = DB::table('avancement_cours')->get(['id_user', 'id_cours'])
+            ->groupBy('id_user')
+            ->map(fn($lignes) => $lignes->pluck('id_cours')->flip());
+
+        foreach ($users->where('is_tutor', false) as $user) {
+            $coursIds = $matieres->filter(fn($m) => $user->aAccesA($m))->pluck('cours')->flatten()->pluck('id');
+            $termines = $coursTermines->get($user->id, collect());
+
+            $user->total_cours = $coursIds->count();
+            $user->cours_termines = $coursIds->filter(fn($id) => $termines->has($id))->count();
+            $user->progression = $user->total_cours > 0
+                ? (int) round($user->cours_termines / $user->total_cours * 100)
+                : 0;
+        }
+
         return view('admin.users.index', compact('users'));
     }
 
