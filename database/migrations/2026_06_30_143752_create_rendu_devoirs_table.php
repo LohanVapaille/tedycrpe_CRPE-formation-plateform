@@ -10,7 +10,7 @@ return new class extends Migration {
         Schema::create('rendu_devoirs', function (Blueprint $table) {
             $table->id();
             // ID de la section de type 'upload'
-            $table->foreignId('section_cours_id')->constrained('section_cours')->onDelete('cascade');
+            $table->foreignId('section_cours_id')->constrained('sections_cours')->onDelete('cascade');
             // ID de l'étudiant (on suppose que ta table s'appelle 'users')
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             // Informations sur le fichier rendu
